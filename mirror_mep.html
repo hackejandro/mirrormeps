@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mirror MEP – Find Your Parliamentary Twin</title>
+    <style>
+        /* ---- EUobserver-inspired design: white, orange (#e8600a), black ---- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #fff;
+            color: #111;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ---- HEADER ---- */
+        header {
+            background: #111;
+            padding: 14px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header .logo {
+            font-family: 'Arial', sans-serif;
+            font-size: 1.1em;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        header .logo span {
+            color: #e8600a;
+        }
+
+        header .logo-sub {
+            font-size: 0.72em;
+            color: #aaa;
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            margin-top: 2px;
+            text-transform: none;
+        }
+
+        /* ---- LANDING SCREEN ---- */
+        #landing {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 20px;
+            background: #fff;
+        }
+
+        #landing .eyebrow {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.8em;
+            font-weight: 700;
+            color: #e8600a;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            margin-bottom: 18px;
+        }
+
+        #landing h1 {
+            font-size: clamp(2.2em, 5vw, 3.5em);
+            font-weight: 700;
+            line-height: 1.1;
+            text-align: center;
+            max-width: 720px;
+            margin-bottom: 20px;
+            color: #111;
+        }
+
+        #landing h1 span {
+            color: #e8600a;
+        }
+
+        #landing .subtitle {
+            font-size: 1.15em;
+            color: #555;
+            text-align: center;
+            max-width: 560px;
+            line-height: 1.6;
+            margin-bottom: 48px;
+        }
+
+        .search-box {
+            width: 100%;
+            max-width: 560px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-box label {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #111;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+        }
+
+        .search-input-wrapper input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 1.05em;
+            font-family: 'Arial', sans-serif;
+            border: 2px solid #ddd;
+            border-radius: 3px;
+            outline: none;
+            transition: border-color 0.2s;
+            background: #fff;
+        }
+
+        .search-input-wrapper input:focus {
+            border-color: #e8600a;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0; right: 0;
+            background: #fff;
+            border: 2px solid #e8600a;
+            border-radius: 3px;
+            max-height: 320px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            display: none;
+        }
+
+        .search-dropdown.open { display: block; }
+
+        .dropdown-item {
+            padding: 11px 18px;
+            cursor: pointer;
+            border-bottom: 1px solid #f2f2f2;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .dropdown-item:last-child { border-bottom: none; }
+
+        .dropdown-item:hover, .dropdown-item.selected {
+            background: #fff5ef;
+        }
+
+        .dropdown-item .mep-name {
+            font-weight: 600;
+            font-size: 0.95em;
+            color: #111;
+            flex: 1;
+        }
+
+        .dropdown-item .mep-meta {
+            font-size: 0.8em;
+            color: #777;
+            white-space: nowrap;
+        }
+
+        .group-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-select {
+            flex: 1;
+            padding: 10px 14px;
+            font-size: 0.9em;
+            font-family: 'Arial', sans-serif;
+            border: 2px solid #ddd;
+            border-radius: 3px;
+            background: #fff;
+            color: #333;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .filter-select:focus { border-color: #e8600a; }
+
+        .go-btn {
+            width: 100%;
+            padding: 17px;
+            background: #e8600a;
+            color: #fff;
+            font-family: 'Arial', sans-serif;
+            font-size: 1.05em;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+            margin-top: 4px;
+        }
+
+        .go-btn:hover { background: #c9520a; }
+        .go-btn:active { transform: scale(0.99); }
+        .go-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        /* ---- RESULTS SCREEN ---- */
+        #results-screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+        }
+
+        .results-hero {
+            background: #111;
+            color: #fff;
+            padding: 28px 40px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .results-hero h2 {
+            font-size: 1.5em;
+            font-weight: 700;
+            flex: 1;
+        }
+
+        .back-btn {
+            background: transparent;
+            border: 2px solid #e8600a;
+            color: #e8600a;
+            padding: 9px 20px;
+            font-family: 'Arial', sans-serif;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            cursor: pointer;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover { background: #e8600a; color: #fff; }
+
+        /* Shareable card area */
+        #share-card {
+            background: #fff;
+            padding: 40px;
+            max-width: 1100px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .share-prompt {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.78em;
+            color: #999;
+            text-align: center;
+            margin-bottom: 24px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .share-prompt span {
+            display: inline-block;
+            background: #fff5ef;
+            border: 1px solid #e8600a;
+            color: #e8600a;
+            padding: 4px 14px;
+            border-radius: 20px;
+        }
+
+        /* Main comparison */
+        .comparison-main {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 0;
+            align-items: stretch;
+            border: 2px solid #111;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .mep-card-result {
+            padding: 32px 28px;
+            background: #fff;
+        }
+
+        .mep-card-result.right { background: #fff5ef; }
+
+        .mep-card-result .card-label {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.72em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #999;
+            margin-bottom: 16px;
+        }
+
+        .mep-card-result.right .card-label { color: #e8600a; }
+
+        .mep-card-result h3 {
+            font-size: 1.65em;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #111;
+            margin-bottom: 12px;
+        }
+
+        .group-tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 3px;
+            font-family: 'Arial', sans-serif;
+            font-size: 0.78em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-bottom: 16px;
+        }
+
+        .mep-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .mep-meta-item {
+            font-family: 'Arial', sans-serif;
+        }
+
+        .mep-meta-item .meta-label {
+            font-size: 0.72em;
+            color: #999;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-bottom: 3px;
+        }
+
+        .mep-meta-item .meta-value {
+            font-size: 0.95em;
+            color: #111;
+            font-weight: 600;
+        }
+
+        /* Divider */
+        .vs-divider {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #111;
+            padding: 20px 16px;
+            color: #fff;
+            gap: 12px;
+            min-width: 80px;
+        }
+
+        .vs-label {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.7em;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #aaa;
+        }
+
+        .similarity-pct {
+            font-size: 2em;
+            font-weight: 700;
+            color: #e8600a;
+            line-height: 1;
+        }
+
+        .similarity-pct-sub {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.65em;
+            color: #aaa;
+            text-align: center;
+            line-height: 1.3;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+        }
+
+        /* Least similar - smaller card */
+        .comparison-secondary {
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: stretch;
+        }
+
+        .comparison-secondary .mep-card-result {
+            padding: 20px 22px;
+            background: #fafafa;
+        }
+
+        .comparison-secondary .mep-card-result.right { background: #fff8f8; }
+
+        .comparison-secondary .mep-card-result h3 {
+            font-size: 1.15em;
+        }
+
+        .comparison-secondary .vs-divider {
+            background: #555;
+            padding: 16px 12px;
+            min-width: 64px;
+        }
+
+        .comparison-secondary .similarity-pct {
+            font-size: 1.4em;
+            color: #ff6b6b;
+        }
+
+        .section-label {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.78em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: #999;
+            margin-bottom: 12px;
+        }
+
+        /* Loading state */
+        #loading-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(255,255,255,0.9);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        #loading-overlay.active { display: flex; }
+
+        .spinner {
+            width: 44px;
+            height: 44px;
+            border: 4px solid #eee;
+            border-top-color: #e8600a;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .loading-text {
+            font-family: 'Arial', sans-serif;
+            font-size: 0.9em;
+            color: #777;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 3px solid #111;
+            padding: 20px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: 'Arial', sans-serif;
+            font-size: 0.8em;
+            color: #777;
+        }
+
+        footer strong { color: #111; }
+        footer a { color: #e8600a; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        /* Group colours */
+        .group-EPP       { background: #2453A8; color: #fff; }
+        .group-SD        { background: #D51F27; color: #fff; }
+        .group-RENEW     { background: #F0BA00; color: #111; }
+        .group-GREEN_EFA { background: #5EAA4A; color: #fff; }
+        .group-ECR       { background: #45C0E8; color: #111; }
+        .group-GUE_NGL   { background: #8B1A1A; color: #fff; }
+        .group-PFE       { background: #003399; color: #fff; }
+        .group-ESN       { background: #1a1a5e; color: #fff; }
+        .group-NI        { background: #888; color: #fff; }
+
+        .dot-EPP       { background: #2453A8; }
+        .dot-SD        { background: #D51F27; }
+        .dot-RENEW     { background: #F0BA00; }
+        .dot-GREEN_EFA { background: #5EAA4A; }
+        .dot-ECR       { background: #45C0E8; }
+        .dot-GUE_NGL   { background: #8B1A1A; }
+        .dot-PFE       { background: #003399; }
+        .dot-ESN       { background: #1a1a5e; }
+        .dot-NI        { background: #888; }
+
+        /* Country flags (use country code emoji mapping via text) */
+        .country-flag { font-size: 1.3em; }
+
+        @media (max-width: 700px) {
+            header { padding: 14px 20px; }
+            #landing { padding: 40px 16px; }
+            #share-card { padding: 20px 16px; }
+            .comparison-main {
+                grid-template-columns: 1fr;
+            }
+            .vs-divider {
+                flex-direction: row;
+                padding: 12px 20px;
+                min-width: unset;
+            }
+            footer { flex-direction: column; gap: 8px; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+    <div>
+        <div class="logo">EU<span>observer</span></div>
+        <div class="logo-sub">Mirror MEP Tool</div>
+    </div>
+</header>
+
+<!-- LOADING OVERLAY -->
+<div id="loading-overlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Crunching 3,643 votes…</div>
+</div>
+
+<!-- ===== LANDING SCREEN ===== -->
+<div id="landing">
+    <div class="eyebrow">European Parliament · 2024–2029</div>
+    <h1>Find your <span>Mirror MEP</span></h1>
+    <p class="subtitle">
+        Which MEP outside your party votes most like a chosen MEP — and which is the complete opposite? Search by name, party or country to find out.
+    </p>
+
+    <div class="search-box">
+        <label>Search MEP</label>
+        <div style="display: flex; gap: 10px; margin-bottom: 4px;">
+            <select class="filter-select" id="filter-group">
+                <option value="">All EP groups</option>
+            </select>
+            <select class="filter-select" id="filter-country">
+                <option value="">All countries</option>
+            </select>
+        </div>
+        <div class="search-input-wrapper">
+            <input type="text" id="search-input" placeholder="Loading data…" autocomplete="off" disabled>
+            <div class="search-dropdown" id="search-dropdown"></div>
+        </div>
+        <button class="go-btn" id="go-btn" disabled>GO</button>
+    </div>
+</div>
+
+<!-- ===== RESULTS SCREEN ===== -->
+<div id="results-screen">
+    <div class="results-hero">
+        <h2 id="results-title">Mirror MEP Results</h2>
+        <button class="back-btn" onclick="goBack()">← New Search</button>
+    </div>
+
+    <div id="share-card">
+        <div class="share-prompt"><span>📸 Screenshot this card to share on LinkedIn</span></div>
+
+        <div style="margin-bottom: 8px;" class="section-label">Most similar MEP from another group</div>
+        <div class="comparison-main" id="most-similar-card">
+            <!-- injected by JS -->
+        </div>
+
+        <div style="margin-top: 28px; margin-bottom: 8px;" class="section-label">Least similar MEP from another group</div>
+        <div class="comparison-secondary" id="least-similar-card">
+            <!-- injected by JS -->
+        </div>
+    </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <div>
+        <strong>Mirror MEPs</strong> was made by
+        <strong>Alejandro Tauber</strong>, publisher of
+        <a href="https://euobserver.com" target="_blank">EUobserver</a>.
+    </div>
+    <div>
+        Data: <a href="https://howtheyvote.eu" target="_blank">HowTheyVote.eu</a>
+        · July 2024 – January 2026 · 726 MEPs · 3,643 votes
+    </div>
+</footer>
+
+<script>
+// =====================================================================
+// DATA
+// =====================================================================
+let members = {};
+let similarities = {};
+let selectedMEPId = null;
+
+const GROUP_LABELS = {
+    EPP: 'EPP', SD: 'S&D', RENEW: 'Renew', GREEN_EFA: 'Greens/EFA',
+    ECR: 'ECR', GUE_NGL: 'The Left', PFE: 'PfE', ESN: 'ESN', NI: 'Non-attached'
+};
+
+const COUNTRY_NAMES = {
+    AUT:'Austria', BEL:'Belgium', BGR:'Bulgaria', CYP:'Cyprus', CZE:'Czechia',
+    DEU:'Germany', DNK:'Denmark', ESP:'Spain', EST:'Estonia', FIN:'Finland',
+    FRA:'France', GRC:'Greece', HRV:'Croatia', HUN:'Hungary', IRL:'Ireland',
+    ITA:'Italy', LTU:'Lithuania', LUX:'Luxembourg', LVA:'Latvia', MLT:'Malta',
+    NLD:'Netherlands', POL:'Poland', PRT:'Portugal', ROU:'Romania', SVK:'Slovakia',
+    SVN:'Slovenia', SWE:'Sweden'
+};
+
+const COUNTRY_FLAGS = {
+    AUT:'🇦🇹', BEL:'🇧🇪', BGR:'🇧🇬', CYP:'🇨🇾', CZE:'🇨🇿', DEU:'🇩🇪',
+    DNK:'🇩🇰', ESP:'🇪🇸', EST:'🇪🇪', FIN:'🇫🇮', FRA:'🇫🇷', GRC:'🇬🇷',
+    HRV:'🇭🇷', HUN:'🇭🇺', IRL:'🇮🇪', ITA:'🇮🇹', LTU:'🇱🇹', LUX:'🇱🇺',
+    LVA:'🇱🇻', MLT:'🇲🇹', NLD:'🇳🇱', POL:'🇵🇱', PRT:'🇵🇹', ROU:'🇷🇴',
+    SVK:'🇸🇰', SVN:'🇸🇮', SWE:'🇸🇪'
+};
+
+// =====================================================================
+// LOAD DATA
+// =====================================================================
+Promise.all([
+    fetch('members_slim.json').then(r => r.json()),
+    fetch('similarities.json').then(r => r.json()),
+]).then(([membersData, simData]) => {
+    members = membersData;
+    similarities = simData;
+
+    populateFilters();
+    buildDropdownItems();
+    const inp = document.getElementById('search-input');
+    inp.disabled = false;
+    inp.placeholder = `Search from ${Object.keys(members).length} MEPs…`;
+}).catch(err => {
+    console.error('Error loading data:', err);
+});
+
+// =====================================================================
+// FILTERS & SEARCH DROPDOWN
+// =====================================================================
+let allDropdownItems = [];
+
+function populateFilters() {
+    const groupSel = document.getElementById('filter-group');
+    const countrySel = document.getElementById('filter-country');
+
+    const groups = new Set();
+    const countries = new Set();
+
+    for (const m of Object.values(members)) {
+        if (m.group) groups.add(m.group);
+        if (m.cc) countries.add(m.cc);
+    }
+
+    [...groups].sort((a, b) => (GROUP_LABELS[a] || a).localeCompare(GROUP_LABELS[b] || b))
+        .forEach(g => {
+            const opt = document.createElement('option');
+            opt.value = g;
+            opt.textContent = GROUP_LABELS[g] || g;
+            groupSel.appendChild(opt);
+        });
+
+    [...countries].sort((a, b) => (COUNTRY_NAMES[a] || a).localeCompare(COUNTRY_NAMES[b] || b))
+        .forEach(c => {
+            const opt = document.createElement('option');
+            opt.value = c;
+            opt.textContent = (COUNTRY_FLAGS[c] || '') + ' ' + (COUNTRY_NAMES[c] || c);
+            countrySel.appendChild(opt);
+        });
+
+    groupSel.addEventListener('change', renderDropdown);
+    countrySel.addEventListener('change', renderDropdown);
+}
+
+function buildDropdownItems() {
+    allDropdownItems = Object.entries(members).map(([id, m]) => ({
+        id: String(id),
+        name: `${m.fn} ${m.ln}`,
+        fn: m.fn,
+        ln: m.ln,
+        group: m.group || 'NI',
+        cc: m.cc || '',
+        search: `${m.fn} ${m.ln} ${m.cc} ${GROUP_LABELS[m.group] || ''} ${m.group}`.toLowerCase()
+    })).sort((a, b) => a.ln.localeCompare(b.ln));
+}
+
+function renderDropdown() {
+    const query = document.getElementById('search-input').value.trim().toLowerCase();
+    const filterGroup = document.getElementById('filter-group').value;
+    const filterCountry = document.getElementById('filter-country').value;
+
+    const dropdown = document.getElementById('search-dropdown');
+
+    const filtered = allDropdownItems.filter(item => {
+        if (filterGroup && item.group !== filterGroup) return false;
+        if (filterCountry && item.cc !== filterCountry) return false;
+        if (query && !item.search.includes(query)) return false;
+        return true;
+    }).slice(0, 60);
+
+    if (filtered.length === 0) {
+        dropdown.innerHTML = '<div style="padding:14px 18px; color:#999; font-family:Arial; font-size:0.9em;">No MEPs found</div>';
+        dropdown.classList.add('open');
+        return;
+    }
+
+    dropdown.innerHTML = filtered.map(item => `
+        <div class="dropdown-item" data-id="${item.id}" onclick="selectMEP('${item.id}', '${escapeAttr(item.name)}')">
+            <div class="group-dot dot-${item.group}"></div>
+            <div class="mep-name">${highlight(item.name, query)}</div>
+            <div class="mep-meta">${COUNTRY_FLAGS[item.cc] || ''} ${GROUP_LABELS[item.group] || item.group}</div>
+        </div>
+    `).join('');
+
+    dropdown.classList.add('open');
+}
+
+function highlight(name, query) {
+    if (!query) return name;
+    const re = new RegExp(`(${query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
+    return name.replace(re, '<strong style="color:#e8600a">$1</strong>');
+}
+
+function escapeAttr(s) {
+    return s.replace(/'/g, "\\'");
+}
+
+function selectMEP(id, name) {
+    selectedMEPId = id;
+    document.getElementById('search-input').value = name;
+    document.getElementById('search-dropdown').classList.remove('open');
+    document.getElementById('go-btn').disabled = false;
+}
+
+document.getElementById('search-input').addEventListener('input', function() {
+    selectedMEPId = null;
+    document.getElementById('go-btn').disabled = true;
+    renderDropdown();
+});
+
+document.getElementById('search-input').addEventListener('focus', function() {
+    if (allDropdownItems.length > 0) renderDropdown();
+});
+
+document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-input-wrapper')) {
+        document.getElementById('search-dropdown').classList.remove('open');
+    }
+});
+
+// =====================================================================
+// GO — COMPUTE RESULTS
+// =====================================================================
+document.getElementById('go-btn').addEventListener('click', function() {
+    if (!selectedMEPId) return;
+    computeResults(selectedMEPId);
+});
+
+function computeResults(mepId) {
+    const subject = members[mepId];
+    const sim = similarities[String(mepId)];
+
+    if (!sim || !sim.most || !sim.least) {
+        alert('No similarity data found for this MEP.');
+        return;
+    }
+
+    renderResults(subject, mepId, sim.most, sim.least);
+}
+
+// =====================================================================
+// RENDER RESULTS
+// =====================================================================
+function renderResults(subject, subjectId, most, least) {
+    const mostMEP = members[most.id];
+    const leastMEP = members[least.id];
+
+    document.getElementById('results-title').textContent =
+        `${subject.fn} ${subject.ln} · Mirror MEP`;
+
+    // Most similar card
+    document.getElementById('most-similar-card').innerHTML =
+        mepCardHTML(subject, subjectId, 'left', 'Your MEP') +
+        dividerHTML(most.sim.toFixed(1), true) +
+        mepCardHTML(mostMEP, most.id, 'right', 'Most Similar — Other Group');
+
+    // Least similar card
+    document.getElementById('least-similar-card').innerHTML =
+        mepCardHTML(subject, subjectId, 'left', 'Your MEP', true) +
+        dividerHTML(least.sim.toFixed(1), false) +
+        mepCardHTML(leastMEP, least.id, 'right', 'Least Similar — Other Group', true);
+
+    document.getElementById('landing').style.display = 'none';
+    document.getElementById('results-screen').style.display = 'flex';
+    document.getElementById('results-screen').style.flexDirection = 'column';
+
+    window.scrollTo(0, 0);
+}
+
+function mepCardHTML(mep, mepId, side, label, small = false) {
+    const group = mep.group || 'NI';
+    const groupLabel = GROUP_LABELS[group] || group;
+    const flag = COUNTRY_FLAGS[mep.cc] || '';
+    const country = COUNTRY_NAMES[mep.cc] || mep.cc || '';
+
+    const attStr = mep.att != null ? mep.att.toFixed(1) + '%' : '–';
+
+    return `
+        <div class="mep-card-result ${side}">
+            <div class="card-label">${label}</div>
+            <h3>${mep.fn} ${mep.ln}</h3>
+            <span class="group-tag group-${group}">${groupLabel}</span>
+            <div class="mep-meta-grid">
+                <div class="mep-meta-item">
+                    <div class="meta-label">Country</div>
+                    <div class="meta-value">${flag} ${country}</div>
+                </div>
+                <div class="mep-meta-item">
+                    <div class="meta-label">Attendance</div>
+                    <div class="meta-value">${attStr}</div>
+                </div>
+            </div>
+        </div>`;
+}
+
+function dividerHTML(pct, isSimilar) {
+    return `
+        <div class="vs-divider">
+            <div class="vs-label">Agreement</div>
+            <div class="similarity-pct">${pct}%</div>
+            <div class="similarity-pct-sub">of votes<br>the same</div>
+        </div>`;
+}
+
+// =====================================================================
+// NAVIGATION
+// =====================================================================
+function goBack() {
+    document.getElementById('results-screen').style.display = 'none';
+    document.getElementById('landing').style.display = 'flex';
+    document.getElementById('landing').style.flexDirection = 'column';
+    selectedMEPId = null;
+    document.getElementById('search-input').value = '';
+    document.getElementById('go-btn').disabled = true;
+    window.scrollTo(0, 0);
+}
+</script>
+</body>
+</html>
